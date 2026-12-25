@@ -49,14 +49,24 @@ apply {
 	invalidate h.u_h
 	jmp MYIP_START_JOIN
 	MYIP_START_TRUE :	validate h.u_h
+	jmpnv LABEL_FALSE h.IngressParser_parser_ih_h
+	validate h.u_h
+	jmp LABEL_END_0
+	LABEL_FALSE :	invalidate h.u_h
+	LABEL_END_0 :	mov h.u_h.f h.IngressParser_parser_ih_h.f
 	invalidate h.u_other
 	MYIP_START_JOIN :	mov m.IngressParser_parser_tmp_0 1
-	jmpv LABEL_END_0 h.IngressParser_parser_ih_other
+	jmpv LABEL_END_1 h.IngressParser_parser_ih_other
 	mov m.IngressParser_parser_tmp_0 0
-	LABEL_END_0 :	jmpeq MYIP_START_TRUE_0 m.IngressParser_parser_tmp_0 1
+	LABEL_END_1 :	jmpeq MYIP_START_TRUE_0 m.IngressParser_parser_tmp_0 1
 	invalidate h.u_other
 	jmp MYIP_START_JOIN_0
 	MYIP_START_TRUE_0 :	validate h.u_other
+	jmpnv LABEL_FALSE_0 h.IngressParser_parser_ih_other
+	validate h.u_other
+	jmp LABEL_END_2
+	LABEL_FALSE_0 :	invalidate h.u_other
+	LABEL_END_2 :	mov h.u_other.f h.IngressParser_parser_ih_other.f
 	invalidate h.u_h
 	MYIP_START_JOIN_0 :	jmpneq LABEL_DROP m.psa_ingress_output_metadata_drop 0x0
 	emit h.u_h

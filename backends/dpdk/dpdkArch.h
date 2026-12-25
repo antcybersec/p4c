@@ -1160,6 +1160,12 @@ class CollectErrors : public Inspector {
  * hdr.ethernet.dstAddr = hdr.outer_ethernet.dstAddr
  * hdr.ethernet.etherType = hdr.outer_ethernet.etherType
  *
+ * case 3) when a temporary is also assigned from anything other than one header,
+ * or is copied to a different header
+ * eth_0 = hdr.ethernet
+ * hdr.outer_ethernet = eth_0
+ * the temporary is kept, and both copies are memberwise copies as in case 2.
+ *
  */
 class ElimHeaderCopy : public Transform {
     P4::TypeMap *typeMap;
@@ -1172,9 +1178,15 @@ class ElimHeaderCopy : public Transform {
     /// replacementMap["eth_0"] = hdr.ethernet;
     /// later on all uses of eth_0 will be replace with there value in replacementMap.
     ordered_map<cstring, const IR::Member *> replacementMap;
+    /// The header that each local header is copied from, collected before any copy
+    /// is rewritten so that which copies are dropped does not depend on their order.
+    /// A local that is also assigned from anything else, or copied to another header,
+    /// is left out and kept as a separate variable.
+    ordered_map<cstring, const IR::Member *> copySource;
 
  public:
     explicit ElimHeaderCopy(P4::TypeMap *typeMap) : typeMap{typeMap} {}
+    Visitor::profile_t init_apply(const IR::Node *node) override;
     bool isHeader(const IR::Expression *e);
     const IR::Node *preorder(IR::AssignmentStatement *as) override;
     const IR::Node *preorder(IR::MethodCallStatement *mcs) override;

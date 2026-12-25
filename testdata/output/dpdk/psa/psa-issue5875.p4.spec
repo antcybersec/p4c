@@ -37,6 +37,11 @@ apply {
 	rx m.psa_ingress_input_metadata_ingress_port
 	mov m.psa_ingress_output_metadata_drop 0x1
 	invalidate h.IngressParser_parser_ih
+	jmpnv LABEL_FALSE h.IngressParser_parser_ih
+	validate h.h
+	jmp LABEL_END
+	LABEL_FALSE :	invalidate h.h
+	LABEL_END :	mov h.h.f h.IngressParser_parser_ih.f
 	jmpneq LABEL_DROP m.psa_ingress_output_metadata_drop 0x0
 	emit h.h
 	tx m.psa_ingress_output_metadata_egress_port

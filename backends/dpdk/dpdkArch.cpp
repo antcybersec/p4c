@@ -2804,19 +2804,61 @@ bool ElimHeaderCopy::isHeader(const IR::Expression *e) {
     return false;
 }
 
+Visitor::profile_t ElimHeaderCopy::init_apply(const IR::Node *node) {
+    replacementMap.clear();
+    copySource.clear();
+    std::set<cstring> kept;
+    std::vector<std::pair<cstring, const IR::Member *>> copiedTo;
+    forAllMatching<IR::AssignmentStatement>(node, [&](const IR::AssignmentStatement *as) {
+        if (!isHeader(as->left)) return;
+        if (const auto *local = as->left->to<IR::PathExpression>()) {
+            cstring name = local->path->name.name;
+            const auto *source = as->right->to<IR::Member>();
+            if (!source) {
+                kept.insert(name);
+                return;
+            }
+            auto [it, inserted] = copySource.emplace(name, source);
+            if (!inserted && !it->second->equiv(*source)) kept.insert(name);
+        } else if (const auto *local = as->right->to<IR::PathExpression>()) {
+            if (const auto *member = as->left->to<IR::Member>())
+                copiedTo.emplace_back(local->path->name.name, member);
+        }
+    });
+    for (const auto &[name, member] : copiedTo) {
+        auto it = copySource.find(name);
+        if (it != copySource.end() && !it->second->equiv(*member)) kept.insert(name);
+    }
+    for (auto name : kept) copySource.erase(name);
+    return Transform::init_apply(node);
+}
+
 const IR::Node *ElimHeaderCopy::preorder(IR::AssignmentStatement *as) {
     if (isHeader(as->left) && isHeader(as->right)) {
-        // Only a member such as hdr.ethernet can replace a local header. Other
-        // copies, such as one between two local headers, are done field by field.
         const auto *leftMember = as->left->to<IR::Member>();
         const auto *rightMember = as->right->to<IR::Member>();
         const auto *leftPath = as->left->to<IR::PathExpression>();
         const auto *rightPath = as->right->to<IR::PathExpression>();
+        // A local copied only from one header such as hdr.ethernet refers to that
+        // header from then on, so copies between the two are dropped. Any other
+        // copy is done field by field.
+        const IR::PathExpression *local = nullptr;
+        const IR::Member *member = nullptr;
         if (leftPath && rightMember) {
-            replacementMap.insert(std::make_pair(leftPath->path->name.name, rightMember));
-            return new IR::EmptyStatement();
+            local = leftPath;
+            member = rightMember;
         } else if (rightPath && leftMember) {
-            replacementMap.insert(std::make_pair(rightPath->path->name.name, leftMember));
+            local = rightPath;
+            member = leftMember;
+        }
+        const IR::Member *source = nullptr;
+        if (local) {
+            if (auto it = copySource.find(local->path->name.name); it != copySource.end()) {
+                source = it->second;
+                replacementMap.insert(std::make_pair(local->path->name.name, source));
+            }
+        }
+        if (source && source->equiv(*member)) {
             return new IR::EmptyStatement();
         } else {
             IR::ID methodName;
