@@ -142,9 +142,9 @@ Inheritance diagram for P4::DoGlobalCopyPropagation:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0be7d011613a41c30f25cf0899503ca3" id="r_a0be7d011613a41c30f25cf0899503ca3"><td class="memItemLeft" align="right" valign="top"><a id="a0be7d011613a41c30f25cf0899503ca3" name="a0be7d011613a41c30f25cf0899503ca3"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>DoGlobalCopyPropagation</b> (<a class="el" href="class_p4_1_1_reference_map.html">ReferenceMap</a> *rM, <a class="el" href="class_p4_1_1_type_map.html">TypeMap</a> *tM, std::map&lt; const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *, std::map&lt; <a class="el" href="class_p4_1_1cstring.html">cstring</a>, const IR::Expression * &gt; * &gt; *acts)</td></tr>
-<tr class="separator:a0be7d011613a41c30f25cf0899503ca3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af9988cbf2425dd1fd8773950ed8cac91" id="r_af9988cbf2425dd1fd8773950ed8cac91"><td class="memItemLeft" align="right" valign="top"><a id="af9988cbf2425dd1fd8773950ed8cac91" name="af9988cbf2425dd1fd8773950ed8cac91"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>DoGlobalCopyPropagation</b> (<a class="el" href="class_p4_1_1_reference_map.html">ReferenceMap</a> *rM, <a class="el" href="class_p4_1_1_type_map.html">TypeMap</a> *tM, std::shared_ptr&lt; GlobalCopyPropActions &gt; acts)</td></tr>
+<tr class="separator:af9988cbf2425dd1fd8773950ed8cac91"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5cce53124e2fc04e00fdf01428b8a6a7" id="r_a5cce53124e2fc04e00fdf01428b8a6a7"><td class="memItemLeft" align="right" valign="top"><a id="a5cce53124e2fc04e00fdf01428b8a6a7" name="a5cce53124e2fc04e00fdf01428b8a6a7"></a>
 const IR::Expression *&#160;</td><td class="memItemRight" valign="bottom"><b>copyprop_name</b> (<a class="el" href="class_p4_1_1cstring.html">cstring</a> name)</td></tr>
 <tr class="separator:a5cce53124e2fc04e00fdf01428b8a6a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -189,8 +189,7 @@ const IR::P4Action *&#160;</td><td class="memItemRight" valign="bottom"><b>preor
 <tr class="memitem:ab14e50cf69900aa899d775e5579bb314 inherit pub_methods_class_p4_1_1_transform" id="r_ab14e50cf69900aa899d775e5579bb314"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>loop_revisit</b> (const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *)</td></tr>
 <tr class="separator:ab14e50cf69900aa899d775e5579bb314 inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform" id="r_a9163170fd46f8c757f07d44da90b7d8b"><td class="memItemLeft" align="right" valign="top">
-virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>postorder</b> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
+<tr class="memitem:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform" id="r_a9163170fd46f8c757f07d44da90b7d8b"><td class="memItemLeft" align="right" valign="top">virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_p4_1_1_transform.html#a9163170fd46f8c757f07d44da90b7d8b">postorder</a> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
 <tr class="separator:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3527749168b1cabb52d2522d5b1a48dc inherit pub_methods_class_p4_1_1_transform" id="r_a3527749168b1cabb52d2522d5b1a48dc"><td class="memItemLeft" align="right" valign="top">virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_p4_1_1_transform.html#a3527749168b1cabb52d2522d5b1a48dc">preorder</a> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
 <tr class="separator:a3527749168b1cabb52d2522d5b1a48dc inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>

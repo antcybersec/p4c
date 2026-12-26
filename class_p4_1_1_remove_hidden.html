@@ -153,8 +153,7 @@ typedef <a class="el" href="struct_p4_1_1_visitor___context.html">Visitor_Contex
 <tr class="memitem:ab14e50cf69900aa899d775e5579bb314 inherit pub_methods_class_p4_1_1_transform" id="r_ab14e50cf69900aa899d775e5579bb314"><td class="memItemLeft" align="right" valign="top">
 virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>loop_revisit</b> (const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *)</td></tr>
 <tr class="separator:ab14e50cf69900aa899d775e5579bb314 inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform" id="r_a9163170fd46f8c757f07d44da90b7d8b"><td class="memItemLeft" align="right" valign="top">
-virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>postorder</b> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
+<tr class="memitem:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform" id="r_a9163170fd46f8c757f07d44da90b7d8b"><td class="memItemLeft" align="right" valign="top">virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_p4_1_1_transform.html#a9163170fd46f8c757f07d44da90b7d8b">postorder</a> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
 <tr class="separator:a9163170fd46f8c757f07d44da90b7d8b inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3527749168b1cabb52d2522d5b1a48dc inherit pub_methods_class_p4_1_1_transform" id="r_a3527749168b1cabb52d2522d5b1a48dc"><td class="memItemLeft" align="right" valign="top">virtual const <a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_p4_1_1_transform.html#a3527749168b1cabb52d2522d5b1a48dc">preorder</a> (<a class="el" href="class_p4_1_1_i_r_1_1_node.html">IR::Node</a> *n)</td></tr>
 <tr class="separator:a3527749168b1cabb52d2522d5b1a48dc inherit pub_methods_class_p4_1_1_transform"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -388,7 +387,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>visitDagOnce</b> = tr
 <tr class="separator:a609ed9bc5d421210d591474f234d5e88 inherit pro_attribs_class_p4_1_1_visitor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The Cloner pass below may insert @hidden annotations on empty control blocks; remove them </p>
+<div class="textblock"><p>The Cloner pass below may insert @hidden annotations on empty control blocks and on blocks that only hold an exit; remove them </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <!--

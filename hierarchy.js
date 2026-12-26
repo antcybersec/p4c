@@ -939,10 +939,10 @@ var hierarchy =
     ] ],
     [ "P4::BMV2::Standard::ActionProfileTraits< arch >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits.html", null ],
     [ "P4::BMV2::Standard::ActionProfileTraits< Arch::PSA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits_3_01_arch_1_1_p_s_a_01_4.html", [
-      [ "P4::BMV2::Standard::ActionProfileTraits< Arch::PNA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits_3_01_arch_1_1_p_n_a_01_4.html", null ],
-      [ "P4::BMV2::Standard::ActionSelectorTraits< Arch::PSA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_selector_traits_3_01_arch_1_1_p_s_a_01_4.html", [
+      [ "P4::BMV2::Standard::ActionProfileTraits< Arch::PNA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits_3_01_arch_1_1_p_n_a_01_4.html", [
         [ "P4::BMV2::Standard::ActionSelectorTraits< Arch::PNA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_selector_traits_3_01_arch_1_1_p_n_a_01_4.html", null ]
-      ] ]
+      ] ],
+      [ "P4::BMV2::Standard::ActionSelectorTraits< Arch::PSA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_selector_traits_3_01_arch_1_1_p_s_a_01_4.html", null ]
     ] ],
     [ "P4::BMV2::Standard::ActionProfileTraits< Arch::V1MODEL >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits_3_01_arch_1_1_v1_m_o_d_e_l_01_4.html", [
       [ "P4::BMV2::Standard::ActionProfileTraits< Arch::V1MODEL2020 >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_action_profile_traits_3_01_arch_1_1_v1_m_o_d_e_l2020_01_4.html", [
@@ -960,6 +960,9 @@ var hierarchy =
     [ "P4::BMV2::Standard::RegisterTraits< Arch::V1MODEL >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_register_traits_3_01_arch_1_1_v1_m_o_d_e_l_01_4.html", [
       [ "P4::BMV2::Standard::RegisterTraits< Arch::V1MODEL2020 >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_register_traits_3_01_arch_1_1_v1_m_o_d_e_l2020_01_4.html", null ]
     ] ],
+    [ "P4::BMV2::Standard::TablePropertyTraits< arch >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_table_property_traits.html", null ],
+    [ "P4::BMV2::Standard::TablePropertyTraits< Arch::PNA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_table_property_traits_3_01_arch_1_1_p_n_a_01_4.html", null ],
+    [ "P4::BMV2::Standard::TablePropertyTraits< Arch::PSA >", "struct_p4_1_1_b_m_v2_1_1_standard_1_1_table_property_traits_3_01_arch_1_1_p_s_a_01_4.html", null ],
     [ "P4::BMV2::TableAttributes", "class_p4_1_1_b_m_v2_1_1_table_attributes.html", null ],
     [ "P4::BMV2::V1ModelProperties", "class_p4_1_1_b_m_v2_1_1_v1_model_properties.html", null ],
     [ "P4::CallGraph< T >", "class_p4_1_1_call_graph.html", [
@@ -1168,7 +1171,6 @@ var hierarchy =
         ] ],
         [ "P4::LocalizeActions", "class_p4_1_1_localize_actions.html", null ],
         [ "P4::MoveInitializers", "class_p4_1_1_move_initializers.html", null ],
-        [ "P4::P4Fmt::P4Formatter", "class_p4_1_1_p4_fmt_1_1_p4_formatter.html", null ],
         [ "P4::P4Tools::P4ProgramDCGCreator", "class_p4_1_1_p4_tools_1_1_p4_program_d_c_g_creator.html", null ],
         [ "P4::ReadsWrites", "class_p4_1_1_reads_writes.html", null ],
         [ "P4::RemoveComplexExpressions", "class_p4_1_1_remove_complex_expressions.html", [
@@ -1182,6 +1184,8 @@ var hierarchy =
         [ "P4::SimplifyExternMethodCalls", "class_p4_1_1_simplify_extern_method_calls.html", null ],
         [ "P4::StatementSplitter", "struct_p4_1_1_statement_splitter.html", null ],
         [ "P4::SubstituteParameters", "class_p4_1_1_substitute_parameters.html", null ],
+        [ "P4::TablesInActions", "class_p4_1_1_tables_in_actions.html", null ],
+        [ "P4::TablesInKeys", "class_p4_1_1_tables_in_keys.html", null ],
         [ "P4::ToP4", "class_p4_1_1_to_p4.html", null ],
         [ "P4::TypeInferenceBase", "class_p4_1_1_type_inference_base.html", [
           [ "P4::ReadOnlyTypeInference", "class_p4_1_1_read_only_type_inference.html", null ],
@@ -1241,9 +1245,9 @@ var hierarchy =
     [ "P4::EBPF::Target", "class_p4_1_1_e_b_p_f_1_1_target.html", [
       [ "P4::EBPF::BccTarget", "class_p4_1_1_e_b_p_f_1_1_bcc_target.html", null ],
       [ "P4::EBPF::KernelSamplesTarget", "class_p4_1_1_e_b_p_f_1_1_kernel_samples_target.html", [
-        [ "P4::EBPF::P4TCTarget", "class_p4_1_1_e_b_p_f_1_1_p4_t_c_target.html", null ],
         [ "P4::EBPF::TestTarget", "class_p4_1_1_e_b_p_f_1_1_test_target.html", null ],
-        [ "P4::EBPF::XdpTarget", "class_p4_1_1_e_b_p_f_1_1_xdp_target.html", null ]
+        [ "P4::EBPF::XdpTarget", "class_p4_1_1_e_b_p_f_1_1_xdp_target.html", null ],
+        [ "P4::TC::P4TCTarget", "class_p4_1_1_t_c_1_1_p4_t_c_target.html", null ]
       ] ],
       [ "P4::UBPF::UbpfTarget", "class_p4_1_1_u_b_p_f_1_1_ubpf_target.html", null ]
     ] ],
@@ -1710,7 +1714,11 @@ var hierarchy =
         [ "P4::P4Tools::CompilerConfiguration", "class_p4_1_1_p4_tools_1_1_compiler_configuration.html", null ]
       ] ]
     ] ],
-    [ "P4::P4Fmt::Attach::Comments", "class_p4_1_1_p4_fmt_1_1_attach.html#struct_p4_1_1_p4_fmt_1_1_attach_1_1_comments", null ],
+    [ "P4::P4Fmt::Directive", "struct_p4_1_1_p4_fmt_1_1_directive.html", null ],
+    [ "P4::P4Fmt::FormatTokens", "class_p4_1_1_p4_fmt_1_1_format_tokens.html", null ],
+    [ "P4::P4Fmt::FormatTokens::Token", "class_p4_1_1_p4_fmt_1_1_format_tokens.html#struct_p4_1_1_p4_fmt_1_1_format_tokens_1_1_token", null ],
+    [ "P4::P4Fmt::SyntaxRecovery", "class_p4_1_1_p4_fmt_1_1_syntax_recovery.html", null ],
+    [ "P4::P4ParserDriver::ParseResult", "class_p4_1_1_p4_parser_driver.html#struct_p4_1_1_p4_parser_driver_1_1_parse_result", null ],
     [ "P4::P4RuntimeAPI", "struct_p4_1_1_p4_runtime_a_p_i.html", null ],
     [ "P4::P4RuntimeSerializer", "class_p4_1_1_p4_runtime_serializer.html", null ],
     [ "P4::P4Tools::AbstractExecutionState", "class_p4_1_1_p4_tools_1_1_abstract_execution_state.html", [
@@ -1726,6 +1734,7 @@ var hierarchy =
     [ "P4::P4Tools::ArchSpec", "class_p4_1_1_p4_tools_1_1_arch_spec.html", null ],
     [ "P4::P4Tools::ArchSpec::ArchMember", "class_p4_1_1_p4_tools_1_1_arch_spec.html#struct_p4_1_1_p4_tools_1_1_arch_spec_1_1_arch_member", null ],
     [ "P4::P4Tools::detail::LogArgument< T >", "struct_p4_1_1_p4_tools_1_1detail_1_1_log_argument.html", null ],
+    [ "P4::P4Tools::FeatureLabel", "class_p4_1_1_p4_tools_1_1_feature_label.html", null ],
     [ "P4::P4Tools::FormatOptions", "namespace_p4_1_1_p4_tools.html#struct_p4_1_1_p4_tools_1_1_format_options", null ],
     [ "P4::P4Tools::Model", "class_p4_1_1_p4_tools_1_1_model.html", null ],
     [ "P4::P4Tools::NamespaceContext", "class_p4_1_1_p4_tools_1_1_namespace_context.html", null ],
@@ -2178,13 +2187,6 @@ var hierarchy =
           [ "P4::Util::JsonArray", "class_p4_1_1_util_1_1_json_array.html", null ],
           [ "P4::Util::JsonObject", "class_p4_1_1_util_1_1_json_object.html", null ],
           [ "P4::Util::JsonValue", "class_p4_1_1_util_1_1_json_value.html", null ]
-        ] ],
-        [ "P4::Util::NamedSymbol", "class_p4_1_1_util_1_1_named_symbol.html", [
-          [ "P4::Util::Namespace", "class_p4_1_1_util_1_1_namespace.html", [
-            [ "P4::Util::ContainerType", "class_p4_1_1_util_1_1_container_type.html", null ]
-          ] ],
-          [ "P4::Util::Object", "class_p4_1_1_util_1_1_object.html", null ],
-          [ "P4::Util::SimpleType", "class_p4_1_1_util_1_1_simple_type.html", null ]
         ] ]
       ] ]
     ] ],
@@ -2236,13 +2238,13 @@ var hierarchy =
     [ "P4::TC::ConvertToBackendIR::ExternBlock", "class_p4_1_1_t_c_1_1_convert_to_backend_i_r.html#struct_p4_1_1_t_c_1_1_convert_to_backend_i_r_1_1_extern_block", null ],
     [ "P4::TC::ConvertToBackendIR::ExternInstance", "class_p4_1_1_t_c_1_1_convert_to_backend_i_r.html#struct_p4_1_1_t_c_1_1_convert_to_backend_i_r_1_1_extern_instance", null ],
     [ "P4::TC::decllist", "namespace_p4_1_1_t_c.html#struct_p4_1_1_t_c_1_1decllist", null ],
-    [ "P4::TC::EBPFPnaParser::OutlineRegion", "class_p4_1_1_t_c_1_1_e_b_p_f_pna_parser.html#struct_p4_1_1_t_c_1_1_e_b_p_f_pna_parser_1_1_outline_region", null ],
     [ "P4::TC::Extern", "class_p4_1_1_t_c_1_1_extern.html", null ],
     [ "P4::TC::ExternAttributes", "struct_p4_1_1_t_c_1_1_extern_attributes.html", null ],
     [ "P4::TC::ExternInstancesAttributes", "struct_p4_1_1_t_c_1_1_extern_instances_attributes.html", null ],
     [ "P4::TC::IntrospectionInfo", "struct_p4_1_1_t_c_1_1_introspection_info.html", null ],
     [ "P4::TC::KeyFieldAttributes", "struct_p4_1_1_t_c_1_1_key_field_attributes.html", null ],
     [ "P4::TC::MidEnd", "class_p4_1_1_t_c_1_1_mid_end.html", null ],
+    [ "P4::TC::ParserOutlineRegion", "namespace_p4_1_1_t_c.html#struct_p4_1_1_t_c_1_1_parser_outline_region", null ],
     [ "P4::TC::stmtlist", "namespace_p4_1_1_t_c.html#struct_p4_1_1_t_c_1_1stmtlist", null ],
     [ "P4::TC::TableAttributes", "struct_p4_1_1_t_c_1_1_table_attributes.html", null ],
     [ "P4::TC::WidthRec", "class_p4_1_1_t_c_1_1_width_rec.html", null ],
@@ -2263,6 +2265,7 @@ var hierarchy =
     [ "P4::Test::TofinoPipeTestCase", "struct_p4_1_1_test_1_1_tofino_pipe_test_case.html", null ],
     [ "P4::ToP4::ListPrint", "struct_p4_1_1_to_p4_1_1_list_print.html", null ],
     [ "P4::ToP4::VecPrint", "struct_p4_1_1_to_p4_1_1_vec_print.html", null ],
+    [ "P4::ToP4FormattingOptions", "namespace_p4.html#struct_p4_1_1_to_p4_formatting_options", null ],
     [ "P4::TypeInferenceBase::Comparison", "class_p4_1_1_type_inference_base.html#struct_p4_1_1_type_inference_base_1_1_comparison", null ],
     [ "P4::TypeUnification", "class_p4_1_1_type_unification.html", null ],
     [ "P4::UniqueAttachedId", "class_p4_1_1_unique_attached_id.html", null ],
@@ -2370,7 +2373,6 @@ var hierarchy =
       ] ]
     ] ],
     [ "P4::Util::Options::Option", "class_p4_1_1_util_1_1_options.html#struct_p4_1_1_util_1_1_options_1_1_option", null ],
-    [ "P4::Util::ProgramStructure", "class_p4_1_1_util_1_1_program_structure.html", null ],
     [ "P4::Util::ScopedTimer", "class_p4_1_1_util_1_1_scoped_timer.html", null ],
     [ "P4::Util::ScopedTimerCtx", "struct_p4_1_1_util_1_1_scoped_timer_ctx.html", null ],
     [ "P4::Util::SourceCodeBuilder", "class_p4_1_1_util_1_1_source_code_builder.html", [
@@ -2561,6 +2563,7 @@ var hierarchy =
           [ "P4::DefaultValues", "class_p4_1_1_default_values.html", null ],
           [ "P4::EBPF::Lower", "class_p4_1_1_e_b_p_f_1_1_lower.html", null ],
           [ "P4::ElimActionRun", "class_p4_1_1_elim_action_run.html", null ],
+          [ "P4::ElimDeadSetInvalid", "class_p4_1_1_elim_dead_set_invalid.html", null ],
           [ "P4::EliminateInvalidHeaders", "class_p4_1_1_eliminate_invalid_headers.html", null ],
           [ "P4::EliminateNewtype", "class_p4_1_1_eliminate_newtype.html", null ],
           [ "P4::EliminateSerEnums", "class_p4_1_1_eliminate_ser_enums.html", null ],
@@ -3049,6 +3052,13 @@ var hierarchy =
               [ "P4::TC::PnaStateTranslationVisitor", "class_p4_1_1_t_c_1_1_pna_state_translation_visitor.html", null ]
             ] ]
           ] ],
+          [ "P4::TC::PnaCodeGenInspector", "class_p4_1_1_t_c_1_1_pna_code_gen_inspector.html", [
+            [ "P4::TC::ControlBodyTranslatorPNA", "class_p4_1_1_t_c_1_1_control_body_translator_p_n_a.html", null ],
+            [ "P4::TC::DeparserBodyTranslatorPNA", "class_p4_1_1_t_c_1_1_deparser_body_translator_p_n_a.html", null ],
+            [ "P4::TC::DeparserHdrEmitTranslatorPNA", "class_p4_1_1_t_c_1_1_deparser_hdr_emit_translator_p_n_a.html", null ],
+            [ "P4::TC::PnaStateTranslationVisitor", "class_p4_1_1_t_c_1_1_pna_state_translation_visitor.html", null ],
+            [ "P4::TC::SizeScanner", "class_p4_1_1_t_c_1_1_size_scanner.html", null ]
+          ] ],
           [ "P4::UBPF::OutHeaderSize", "class_p4_1_1_u_b_p_f_1_1_out_header_size.html", null ],
           [ "P4::UBPF::UBPFDeparserTranslationVisitor", "class_p4_1_1_u_b_p_f_1_1_u_b_p_f_deparser_translation_visitor.html", null ]
         ] ],
@@ -3106,8 +3116,6 @@ var hierarchy =
         [ "P4::MidEndLast", "class_p4_1_1_mid_end_last.html", null ],
         [ "P4::MinimalNameGenerator", "class_p4_1_1_minimal_name_generator.html", null ],
         [ "P4::NestingDepthMetricPass", "class_p4_1_1_nesting_depth_metric_pass.html", null ],
-        [ "P4::P4Fmt::Attach", "class_p4_1_1_p4_fmt_1_1_attach.html", null ],
-        [ "P4::P4Fmt::P4Formatter", "class_p4_1_1_p4_fmt_1_1_p4_formatter.html", null ],
         [ "P4::P4Tools::P4ProgramDCGCreator", "class_p4_1_1_p4_tools_1_1_p4_program_d_c_g_creator.html", null ],
         [ "P4::P4Tools::P4Testgen::AbstractStepper", "class_p4_1_1_p4_tools_1_1_p4_testgen_1_1_abstract_stepper.html", [
           [ "P4::P4Tools::P4Testgen::CmdStepper", "class_p4_1_1_p4_tools_1_1_p4_testgen_1_1_cmd_stepper.html", [

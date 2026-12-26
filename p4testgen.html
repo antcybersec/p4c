@@ -140,7 +140,7 @@ $(function(){initNavTree('p4testgen.html',''); initResizable(true); });
         <a href="#installation-3">Installation</a>
         <ul>
           <li class="level3">
-            <a href="#dependencies-5">Dependencies</a>
+            <a href="#dependencies-6">Dependencies</a>
           </li>
         </ul>
       </li>
@@ -247,12 +247,16 @@ Features</h2>
 Installation</h2>
 <p>P4Testgen depends on the P4Tools framework and is automatically installed with P4Tools. Please follow the instructions listed <a href="https://github.com/p4lang/p4c/tree/main/backends/p4tools#building">here</a> to install P4Testgen. The main binary <code>p4testgen</code> can be found in the <code>build</code> folder after a successful installation.</p>
 <p>P4Testgen is available as part of the <a href="https://hub.docker.com/r/p4lang/p4c/">official P4C docker image</a>. On Debian-based systems, it is also possible to install a P4Testgen binary by following <a href="https://github.com/p4lang/p4c#installing-packaged-versions-of-p4c">these</a> instructions.</p>
-<h3><a class="anchor" id="dependencies-5"></a>
+<h3><a class="anchor" id="dependencies-6"></a>
 Dependencies</h3>
-<p>In addition to <a class="el" href="getting_started.html#dependencies">P4Tools'</a> own dependencies P4Testgen depends on the following external software:</p><ul>
-<li><a href="https://github.com/pantor/inja">inja</a> template engine for testcase generation.</li>
+<p>In addition to the <a class="el" href="getting_started.html#dependencies">P4Tools dependencies</a>, P4Testgen requires:</p>
+<ul>
+<li><a href="https://github.com/pantor/inja">Inja</a> template engine to generate test cases.<ul>
+<li>Pass <code>-DCPM_DOWNLOAD_inja=OFF</code> to prefer a system installation of Inja 3.4.0 or newer.</li>
 </ul>
-<p>These dependencies are automatically installed via CMakelist's <a href="https://cmake.org/cmake/help/latest/module/FetchContent.html">FetchContent</a> module.</p>
+</li>
+</ul>
+<p>By default, P4C fetches these dependencies automatically via <a href="https://github.com/cpm-cmake/CPM.cmake">CPM.cmake</a>.</p>
 <h2><a class="anchor" id="extensions-1"></a>
 Extensions</h2>
 <p>P4Testgen extensions are instantiations of a particular combination of P4 architecture and the target that executes the P4 code. For example, the <code>v1model.p4</code> architecture can be executed on the behavioral model. P4Testgen extension make use of the core P4Testgen framework to generate tests. Several open-source extensions are available.</p>
@@ -359,21 +363,19 @@ P4Testgen Benchmarks</h1>
 P4Testgen BMv2 target tests</h1>
 <h2><a class="anchor" id="cmake-files"></a>
 CMake Files</h2>
+<p>Add V1Model programs to <code>testdata/bmv2/v1model/</code>. The BMv2 compiler, <code>p4test</code>, and P4Testgen share the input patterns in <code>Inputs.cmake</code>. See the test guide for how to generate the reference outputs.</p>
 <ul>
-<li>P4Tests.cmake - Common test suite to add P4 tests from P4C submodules.<ul>
-<li>Run p4testgen on P4-16 V1Model p4s with the BMv2 target.</li>
-</ul>
-</li>
-<li>BMV2...Xfail.cmake - BMv2 xfails for the various BMv2 V1Model back ends.</li>
+<li><code>Testgen.cmake</code> selects V1Model programs and registers each output format.</li>
+<li><code>AssumeAssertTests.cmake</code> runs programs in <code>assert_assume_tests/</code> with specific assertion and assumption modes.</li>
+<li><code>BMV2*Xfail.cmake</code> lists expected failures for each output format.</li>
 </ul>
 <h2><a class="anchor" id="how-to-run-tests"></a>
 How to Run tests</h2>
 <ul>
 <li>All P4C submodule tests are tagged with 'testgen-p4c-bmv2' label</li>
 </ul>
-<div class="fragment"><div class="line">cd build/testgen</div>
-<div class="line">ctest -R testgen-p4c-bmv2</div>
-</div><!-- fragment --><h2><a class="anchor" id="contributing-1"></a>
+<div class="fragment"><div class="line">ctest --test-dir build -R testgen-p4c-bmv2</div>
+</div><!-- fragment -->  <h2><a class="anchor" id="contributing-1"></a>
 Contributing</h2>
 <p>Contributions to P4Testgen in any form are welcome! Please follow the guidelines listed <a href="https://github.com/p4lang/p4c/blob/main/CONTRIBUTING.md">here</a> to contribute.</p>
 <h2><a class="anchor" id="license-1"></a>
