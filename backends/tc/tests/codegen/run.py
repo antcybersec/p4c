@@ -401,7 +401,11 @@ def cases(kind, variant="default"):
             rows.append((frame, frame, []))
     if kind in ("emission", "parser", "deparser"):
         # The deparser only emits the flags if the tail is not zero.
-        rows.append((ethernet + b"\x88\xb5\x1f\xff\0", ethernet + b"\x88\xb5\0", []))
+        # The kernel only shrinks a packet if at least 20 bytes remain after the Ethernet header.
+        payload = bytes(range(1, 21))
+        rows.append(
+            (ethernet + b"\x88\xb5\x1f\xff\0" + payload, ethernet + b"\x88\xb5\0" + payload, [])
+        )
     for length in [0, 1, 13, 14, 15, 16]:
         rows.append((rows[0][0][:length], None, []))
     rows.append((ethernet + b"\x88\xb6\0\0\x5a", None, []))

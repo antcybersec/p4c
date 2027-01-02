@@ -22,9 +22,10 @@ packet 0 00112233445566778899aabb88b5c0005a
 expect 0 00112233445566778899aabb88b5c0005a
 packet 0 00112233445566778899aabb88b5ffff5a
 expect 0 00112233445566778899aabb88b5ffff5a
-# A zero tail leaves out the flags.
-packet 0 00112233445566778899aabb88b57fff00
-expect 0 00112233445566778899aabb88b500
+# A zero tail leaves out the flags. The kernel only shrinks a packet if at least 20 bytes remain
+# after the Ethernet header.
+packet 0 00112233445566778899aabb88b57fff000102030405060708090a0b0c0d0e0f1011121314
+expect 0 00112233445566778899aabb88b5000102030405060708090a0b0c0d0e0f1011121314
 # Complete Ethernet header, truncated flags/tail and rejected EtherType.
 packet 0 00112233445566778899aabb88b5
 packet 0 00112233445566778899aabb88b500
