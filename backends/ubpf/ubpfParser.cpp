@@ -21,15 +21,8 @@ class UBPFStateTranslationVisitor : public EBPF::CodeGenInspector {
     P4::P4CoreLibrary &p4lib;
     const UBPFParserState *state;
 
-    void emitCheckPacketLength(const IR::Expression *expr, const char *varname, unsigned width);
-    void emitCheckPacketLength(const IR::Expression *expr) {
-        emitCheckPacketLength(expr, nullptr, 0);
-    }
-    void emitCheckPacketLength(unsigned width) { emitCheckPacketLength(nullptr, nullptr, width); }
-    void emitCheckPacketLength(const char *varname) { emitCheckPacketLength(nullptr, varname, 0); }
-
     void compileExtractField(const IR::Expression *expr, cstring field, unsigned hdrOffsetBits,
-                             EBPF::EBPFType *type, bool advanceCursor = true);
+                             unsigned headerWidth, EBPF::EBPFType *type);
     void compileExtract(const IR::Expression *destination);
 
     void compileLookahead(const IR::Expression *destination);
@@ -55,25 +48,12 @@ class UBPFStateTranslationVisitor : public EBPF::CodeGenInspector {
 };
 }  // namespace
 
-// if expr is nullprt, width is used instead
-void UBPFStateTranslationVisitor::emitCheckPacketLength(const IR::Expression *expr,
-                                                        const char *varname, unsigned width) {
-    auto program = state->parser->program;
-
+void emitCheckPacketLength(EBPF::CodeBuilder *builder, const EBPF::EBPFProgram *program,
+                           cstring bits) {
     builder->emitIndent();
-    if (expr != nullptr) {
-        builder->appendFormat("if (%s < BYTES(%s + ", program->lengthVar.c_str(),
-                              program->offsetVar.c_str());
-        visit(expr);
-        builder->append(")) ");
-    } else if (varname != nullptr) {
-        builder->appendFormat("if (%s < BYTES(%s + %s)) ", program->lengthVar.c_str(),
-                              program->offsetVar.c_str(), varname);
-    } else {
-        builder->appendFormat("if (%s < BYTES(%s + %d)) ", program->lengthVar.c_str(),
-                              program->offsetVar.c_str(), width);
-    }
-
+    // Compare bits, because BYTES() rounds down, and in 64 bits, so that no side can wrap around.
+    builder->appendFormat("if ((uint64_t)%v * 8 < (uint64_t)%v + %v) ", program->lengthVar,
+                          program->offsetVar, bits);
     builder->blockStart();
     builder->emitIndent();
     builder->appendFormat("goto %s;", IR::ParserState::reject.c_str());
@@ -180,67 +160,19 @@ bool UBPFStateTranslationVisitor::preorder(const IR::Member *expression) {
 }
 
 void UBPFStateTranslationVisitor::compileExtractField(const IR::Expression *expr, cstring field,
-                                                      unsigned hdrOffsetBits, EBPF::EBPFType *type,
-                                                      bool advanceCursor) {
+                                                      unsigned hdrOffsetBits, unsigned headerWidth,
+                                                      EBPF::EBPFType *type) {
     unsigned alignment = hdrOffsetBits % 8;
     unsigned widthToExtract = type->as<EBPF::IHasWidth>().widthInBits();
     auto program = state->parser->program;
 
     if (widthToExtract <= 64) {
-        unsigned lastBitIndex = widthToExtract + alignment - 1;
-        unsigned lastWordIndex = lastBitIndex / 8;
-        unsigned wordsToRead = lastWordIndex + 1;
-        unsigned loadSize;
-
-        const char *helper = nullptr;
-        if (wordsToRead <= 1) {
-            helper = "load_byte";
-            loadSize = 8;
-        } else if (wordsToRead <= 2) {
-            helper = "load_half";
-            loadSize = 16;
-        } else if (wordsToRead <= 4) {
-            helper = "load_word";
-            loadSize = 32;
-        } else {
-            helper = "load_dword";
-            loadSize = 64;
-        }
-
         builder->emitIndent();
-        if (expr) {
-            visit(expr);
-            builder->appendFormat(".%s = (", field.c_str());
-        } else {
-            builder->append("(");
-        }
-        type->emit(builder);
-        builder->appendFormat(")(%s(%s(%s, BYTES(%s))", wordsToRead > 8 ? "(" : "", helper,
-                              program->packetStartVar.c_str(), program->offsetVar.c_str());
-        if (wordsToRead > 8) {
-            // An unaligned field can span nine bytes. Append its bits from the ninth byte.
-            unsigned tailBits = alignment + widthToExtract - loadSize;
-            builder->appendFormat(" << %d) | (load_byte(%s, BYTES(%s) + 8) >> %d))", tailBits,
-                                  program->packetStartVar.c_str(), program->offsetVar.c_str(),
-                                  8 - tailBits);
-        } else {
-            unsigned shift = loadSize - alignment - widthToExtract;
-            if (shift != 0) builder->appendFormat(" >> %d", shift);
-            builder->append(")");
-        }
-
-        // A field as wide as its C type needs no mask: the cast truncates. The mask would also be
-        // undefined there, since BPF_MASK(uint32_t, 32) shifts a uint32_t by 32.
-        auto scalarType = type->to<EBPF::EBPFScalarType>();
-        bool fillsCType = scalarType != nullptr && widthToExtract == scalarType->alignment() * 8;
-        if (widthToExtract != loadSize && !fillsCType) {
-            builder->append(" & BPF_MASK(");
-            type->emit(builder);
-            builder->appendFormat(", %d)", widthToExtract);
-        }
-
-        builder->append(")");
-        if (advanceCursor) builder->endOfStatement(true);
+        visit(expr);
+        builder->appendFormat(".%v = ", field);
+        EBPF::emitScalarLoad(builder, type, program->packetStartVar, program->offsetVar,
+                             hdrOffsetBits, headerWidth, "BPF_MASK");
+        builder->endOfStatement(true);
     } else {
         // wide values; read all bytes one by one.
         auto bt = UBPFTypeFactory::instance->create(IR::Type_Bits::get(8));
@@ -268,12 +200,10 @@ void UBPFStateTranslationVisitor::compileExtractField(const IR::Expression *expr
         }
     }
 
-    if (advanceCursor) {
-        builder->emitIndent();
-        builder->appendFormat("%s += %d", program->offsetVar.c_str(), widthToExtract);
-        builder->endOfStatement(true);
-        builder->newline();
-    }
+    builder->emitIndent();
+    builder->appendFormat("%s += %d", program->offsetVar.c_str(), widthToExtract);
+    builder->endOfStatement(true);
+    builder->newline();
 }
 
 void UBPFStateTranslationVisitor::compileExtract(const IR::Expression *destination) {
@@ -287,7 +217,7 @@ void UBPFStateTranslationVisitor::compileExtract(const IR::Expression *destinati
     }
 
     unsigned width = ht->width_bits();
-    emitCheckPacketLength(width);
+    emitCheckPacketLength(builder, state->parser->program, Util::toString(width));
 
     unsigned hdrOffsetBits = 0;
     for (auto f : ht->fields) {
@@ -299,7 +229,7 @@ void UBPFStateTranslationVisitor::compileExtract(const IR::Expression *destinati
                         "Only headers with fixed widths supported %1%", f);
             return;
         }
-        compileExtractField(destination, f->name, hdrOffsetBits, etype);
+        compileExtractField(destination, f->name, hdrOffsetBits, width, etype);
         hdrOffsetBits += et->widthInBits();
     }
 
@@ -321,14 +251,16 @@ void UBPFStateTranslationVisitor::compileLookahead(const IR::Expression *destina
     if (width > 64) BUG("lookahead<%1%>(): more than 64 bits not supported yet", type);
 
     // check packet's length
-    emitCheckPacketLength(width);
+    emitCheckPacketLength(builder, state->parser->program, Util::toString(width));
 
     builder->emitIndent();
     etype->emit(builder);
     builder->append(" ");
     visit(destination);
     builder->append(" = ");
-    compileExtractField(nullptr, ""_cs, 0, etype, false);
+    auto program = state->parser->program;
+    EBPF::emitScalarLoad(builder, etype, program->packetStartVar, program->offsetVar, 0, width,
+                         "BPF_MASK");
     builder->endOfStatement(true);
 }
 
@@ -347,7 +279,7 @@ void UBPFStateTranslationVisitor::compileAdvance(const IR::Expression *expr) {
     builder->endOfStatement(true);
 
     // check packet's length
-    emitCheckPacketLength(tmpVarName.c_str());
+    emitCheckPacketLength(builder, state->parser->program, tmpVarName);
 
     builder->emitIndent();
     builder->appendFormat("%s += %s", state->parser->program->offsetVar.c_str(),

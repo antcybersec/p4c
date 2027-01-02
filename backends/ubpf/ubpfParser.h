@@ -14,6 +14,11 @@
 
 namespace P4::UBPF {
 
+/// Emit a jump to the reject state if the packet has less than `bits` bits after the cursor.
+/// @param bits  C expression for the number of bits.
+void emitCheckPacketLength(EBPF::CodeBuilder *builder, const EBPF::EBPFProgram *program,
+                           cstring bits);
+
 class UBPFParserState : public EBPF::EBPFParserState {
  public:
     UBPFParserState(const IR::ParserState *state, EBPF::EBPFParser *parser)

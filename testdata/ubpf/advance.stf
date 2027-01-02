@@ -10,6 +10,10 @@ expect 0 30 cdef
 packet 0 40 0123456789abcdef
 expect 0 40
 
+# 65 bits are one more than the 8 bytes after the header.
+packet 0 41 0123456789abcdef
+expect 0 41 0123456789abcdef
+
 packet 0 48 0123456789abcdef
 expect 0 48 0123456789abcdef
 

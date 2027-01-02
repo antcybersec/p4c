@@ -19,6 +19,17 @@ namespace P4::EBPF {
 class EBPFParser;
 class EBPFParserState;
 
+/// Emit an expression that loads a field of at most 64 bits from the packet, without reading past
+/// the last byte of its header.
+/// @param base           C expression for the pointer that the load starts from.
+/// @param bitOffset      C expression for the offset of the field from `base`, in bits.
+/// @param hdrOffsetBits  Offset of the field from the start of its header. It has to be at the same
+///                       position in its byte as `bitOffset`.
+/// @param headerWidth    Width of the header in bits. The packet has to be at least this long.
+/// @param maskMacro      Name of the macro of the target that makes a mask: EBPF_MASK or BPF_MASK.
+void emitScalarLoad(CodeBuilder *builder, EBPFType *type, cstring base, cstring bitOffset,
+                    unsigned hdrOffsetBits, unsigned headerWidth, const char *maskMacro);
+
 // Virtual base: the most derived translator initialises CodeGenInspector.
 class StateTranslationVisitor : public virtual CodeGenInspector {
  protected:

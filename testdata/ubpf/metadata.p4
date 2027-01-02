@@ -27,6 +27,7 @@ header Wide_h
     bit<72> a;       //   3
     bit<68> b;       //  75, not a multiple of 8 bits wide
     bit<1>  tail;    // 143
+    bit<0>  empty;   // 144
     bit<2>  c;       // 144
     bit<32> d;       // 146, as wide as its C type
     bit<63> e;       // 178, in nine bytes

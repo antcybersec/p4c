@@ -7,6 +7,7 @@
 
 #include "backends/ebpf/ebpfDeparser.h"
 #include "frontends/p4/methodInstance.h"
+#include "ubpfParser.h"
 #include "ubpfType.h"
 
 namespace P4::UBPF {
@@ -204,17 +205,7 @@ void UBPFDeparserTranslationVisitor::compileEmit(const IR::Vector<IR::Argument> 
 
     auto program = deparser->program;
     unsigned width = ht->width_bits();
-    builder->emitIndent();
-    builder->appendFormat("if (%s < BYTES(%s + %d)) ", program->lengthVar.c_str(),
-                          program->offsetVar.c_str(), width);
-    builder->blockStart();
-    builder->emitIndent();
-    builder->appendFormat("goto %s;", IR::ParserState::reject.c_str());
-    builder->newline();
-    builder->blockEnd(true);
-
-    builder->emitIndent();
-    builder->newline();
+    emitCheckPacketLength(builder, program, Util::toString(width));
 
     unsigned alignment = 0;
     for (auto f : ht->fields) {

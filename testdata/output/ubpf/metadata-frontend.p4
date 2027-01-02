@@ -13,6 +13,7 @@ header Wide_h {
     bit<72> a;
     bit<68> b;
     bit<1>  tail;
+    bit<0>  empty;
     bit<2>  c;
     bit<32> d;
     bit<63> e;

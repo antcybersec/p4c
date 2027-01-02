@@ -266,25 +266,97 @@ bool StateTranslationVisitor::preorder(const IR::SelectCase *selectCase) {
 }
 
 /// Emits the big-endian value of the `bytes` bytes (3, 5, 6 or 7) that start at bit
-/// `offsetBits` of the header, combining 4-, 2- and 1-byte loads so that no byte after
+/// `bitOffset` after `base`, combining 4-, 2- and 1-byte loads so that no byte after
 /// the last one is read.
-static void emitSplitLoad(CodeBuilder *builder, cstring headerStart, unsigned offsetBits,
-                          unsigned bytes) {
+static void emitSplitLoad(CodeBuilder *builder, cstring base, cstring bitOffset, unsigned bytes) {
     static const std::pair<unsigned, const char *> loads[] = {
         {4, "load_word"}, {2, "load_half"}, {1, "load_byte"}};
-    const char *type = bytes > 4 ? "u64" : "u32";
+    auto type = EBPFTypeFactory::instance->create(IR::Type_Bits::get(bytes > 4 ? 64 : 32));
     unsigned done = 0;
     builder->append("(");
     for (const auto &[size, helper] : loads) {
         if (bytes - done < size) continue;
         if (done != 0) builder->append(" | ");
-        builder->appendFormat("((%s)%s(%v, BYTES(%u)", type, helper, headerStart, offsetBits);
+        builder->append("((");
+        type->emit(builder);
+        builder->appendFormat(")%s(%v, BYTES(%v)", helper, base, bitOffset);
         if (done != 0) builder->appendFormat(" + %u", done);
         builder->append(")");
         unsigned shift = (bytes - done - size) * 8;
         if (shift != 0) builder->appendFormat(" << %u", shift);
         builder->append(")");
         done += size;
+    }
+    builder->append(")");
+}
+
+void emitScalarLoad(CodeBuilder *builder, EBPFType *type, cstring base, cstring bitOffset,
+                    unsigned hdrOffsetBits, unsigned headerWidth, const char *maskMacro) {
+    unsigned alignment = hdrOffsetBits % 8;
+    unsigned width = type->as<IHasWidth>().widthInBits();
+    if (width == 0) {
+        builder->append("0");
+        return;
+    }
+
+    unsigned lastBitIndex = width + alignment - 1;
+    unsigned lastWordIndex = lastBitIndex / 8;
+    unsigned wordsToRead = lastWordIndex + 1;
+    BUG_CHECK(wordsToRead <= 9, "Unexpected scalar extraction size: %1% bytes", wordsToRead);
+    unsigned loadSize;
+
+    const char *helper = nullptr;
+    if (wordsToRead <= 1) {
+        helper = "load_byte";
+        loadSize = 8;
+    } else if (wordsToRead <= 2) {
+        helper = "load_half";
+        loadSize = 16;
+    } else if (wordsToRead <= 4) {
+        helper = "load_word";
+        loadSize = 32;
+    } else {
+        helper = "load_dword";
+        loadSize = 64;
+    }
+
+    // For a 3-, 5-, 6- or 7-byte span, that load also reads the bytes after the field.
+    // At the end of a header they can lie outside the packet range checked before the
+    // extract, and the verifier rejects the program, so read only the field's bytes.
+    if (wordsToRead * 8 < loadSize && hdrOffsetBits / 8 * 8 + loadSize > headerWidth) {
+        helper = nullptr;
+        loadSize = wordsToRead * 8;
+    }
+
+    builder->append("(");
+    type->emit(builder);
+    builder->appendFormat(")(%s(", wordsToRead > 8 ? "(" : "");
+    if (helper != nullptr)
+        builder->appendFormat("%s(%v, BYTES(%v))", helper, base, bitOffset);
+    else
+        emitSplitLoad(builder, base, bitOffset, wordsToRead);
+    if (wordsToRead > 8) {
+        // An unaligned scalar can span nine bytes. Append the remaining high bits
+        // of the ninth byte to the bits already loaded in network order.
+        unsigned tailBits = alignment + width - loadSize;
+        builder->appendFormat(" << %u) | (load_byte(%v, BYTES(%v) + 8) >> %u", tailBits, base,
+                              bitOffset, 8 - tailBits);
+    } else {
+        unsigned shift = loadSize - alignment - width;
+        if (shift != 0) builder->appendFormat(" >> %u", shift);
+    }
+    builder->append(")");
+
+    if (wordsToRead > 8) builder->append(")");
+
+    // A field as wide as its C type needs no mask: the cast truncates. The mask would
+    // also be undefined there, since EBPF_MASK(u32, 32) shifts a u32 by 32.
+    auto scalarType = type->to<EBPFScalarType>();
+    bool fillsCType = scalarType != nullptr && width == scalarType->alignment() * 8;
+    if (width != loadSize && !fillsCType) {
+        builder->appendFormat(" & %s(", maskMacro);
+        type->emit(builder);
+        builder->appendFormat(", %d)", width);
     }
     builder->append(")");
 }
@@ -302,79 +374,12 @@ void StateTranslationVisitor::compileExtractField(const IR::Expression *expr,
     msgStr = absl::StrFormat("Parser: extracting field %v", fieldName);
     builder->target->emitTraceMessage(builder, msgStr.c_str());
 
-    if (widthToExtract == 0) {
-        builder->emitIndent();
-        visit(expr);
-        builder->appendFormat(".%v = 0", fieldName);
-        builder->endOfStatement(true);
-        return;
-    }
-
     if (widthToExtract <= 64) {
-        unsigned lastBitIndex = widthToExtract + alignment - 1;
-        unsigned lastWordIndex = lastBitIndex / 8;
-        unsigned wordsToRead = lastWordIndex + 1;
-        BUG_CHECK(wordsToRead <= 9, "Unexpected scalar extraction size: %1% bytes", wordsToRead);
-        unsigned loadSize;
-
-        const char *helper = nullptr;
-        if (wordsToRead <= 1) {
-            helper = "load_byte";
-            loadSize = 8;
-        } else if (wordsToRead <= 2) {
-            helper = "load_half";
-            loadSize = 16;
-        } else if (wordsToRead <= 4) {
-            helper = "load_word";
-            loadSize = 32;
-        } else {
-            helper = "load_dword";
-            loadSize = 64;
-        }
-
-        // For a 3-, 5-, 6- or 7-byte span, that load also reads the bytes after the field.
-        // At the end of a header they can lie outside the packet range checked before the
-        // extract, and the verifier rejects the program, so read only the field's bytes.
-        if (wordsToRead * 8 < loadSize && hdrOffsetBits / 8 * 8 + loadSize > headerWidth) {
-            helper = nullptr;
-            loadSize = wordsToRead * 8;
-        }
-
         builder->emitIndent();
         visit(expr);
-        builder->appendFormat(".%s = (", fieldName.c_str());
-        type->emit(builder);
-        builder->appendFormat(")(%s(", wordsToRead > 8 ? "(" : "");
-        if (helper != nullptr)
-            builder->appendFormat("%s(%s, BYTES(%u))", helper, program->headerStartVar.c_str(),
-                                  hdrOffsetBits);
-        else
-            emitSplitLoad(builder, program->headerStartVar, hdrOffsetBits, wordsToRead);
-        if (wordsToRead > 8) {
-            // An unaligned scalar can span nine bytes. Append the remaining high bits
-            // of the ninth byte to the bits already loaded in network order.
-            unsigned tailBits = alignment + widthToExtract - loadSize;
-            builder->appendFormat(" << %u) | (load_byte(%s, BYTES(%u) + 8) >> %u", tailBits,
-                                  program->headerStartVar.c_str(), hdrOffsetBits, 8 - tailBits);
-        } else {
-            unsigned shift = loadSize - alignment - widthToExtract;
-            if (shift != 0) builder->appendFormat(" >> %u", shift);
-        }
-        builder->append(")");
-
-        if (wordsToRead > 8) builder->append(")");
-
-        // A field as wide as its C type needs no mask: the cast truncates. The mask would
-        // also be undefined there, since EBPF_MASK(u32, 32) shifts a u32 by 32.
-        auto scalarType = type->to<EBPFScalarType>();
-        bool fillsCType = scalarType != nullptr && widthToExtract == scalarType->alignment() * 8;
-        if (widthToExtract != loadSize && !fillsCType) {
-            builder->append(" & EBPF_MASK(");
-            type->emit(builder);
-            builder->appendFormat(", %d)", widthToExtract);
-        }
-
-        builder->append(")");
+        builder->appendFormat(".%v = ", fieldName);
+        emitScalarLoad(builder, type, program->headerStartVar, Util::toString(hdrOffsetBits),
+                       hdrOffsetBits, headerWidth, "EBPF_MASK");
         builder->endOfStatement(true);
     } else {
         if (program->options.arch == "psa" && widthToExtract % 8 != 0) {
