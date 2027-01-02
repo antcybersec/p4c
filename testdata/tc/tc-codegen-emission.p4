@@ -56,7 +56,7 @@ control Deparser(packet_out pkt, inout headers_t hdr, in metadata_t meta,
     apply {
         pkt.emit(hdr.ethernet);
         // The compiler keeps a block with an annotation.
-        @atomic { pkt.emit(hdr.ipv4); }
+        @atomic { if (hdr.tail.value != 0) pkt.emit(hdr.ipv4); }
         pkt.emit(hdr.tail);
     }
 }

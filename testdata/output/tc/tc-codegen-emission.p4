@@ -74,7 +74,9 @@ control Deparser(packet_out pkt, inout headers_t hdr, in metadata_t meta, in pna
     apply {
         pkt.emit(hdr.ethernet);
         @atomic {
-            pkt.emit(hdr.ipv4);
+            if (hdr.tail.value != 0) {
+                pkt.emit(hdr.ipv4);
+            }
         }
         pkt.emit(hdr.tail);
     }

@@ -213,6 +213,13 @@ void XDPIngressDeparserPSA::emitPreDeparser(CodeBuilder *builder) {
     builder->appendFormat("xdp2tc_md.packetOffsetInBits = 8 * PTR_DIFF_BYTES(%v, %v)",
                           this->program->headerStartVar, this->program->packetStartVar);
     builder->endOfStatement(true);
+    if (!emitConditions.empty()) {
+        builder->emitIndent();
+        builder->appendFormat(
+            "__builtin_memcpy(xdp2tc_md.emitConditions, %v, sizeof(xdp2tc_md.emitConditions))",
+            emitConditionsVar);
+        builder->endOfStatement(true);
+    }
     builder->append(
         "    void *data = (void *)(long)skb->data;\n"
         "    void *data_end = (void *)(long)skb->data_end;\n"

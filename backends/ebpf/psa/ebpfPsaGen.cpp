@@ -152,6 +152,14 @@ void PSAEbpfGenerator::emitGlobalHeadersMetadata(CodeBuilder *builder) const {
         builder->endOfStatement(true);
     }
 
+    auto conditions =
+        std::max(ingress->deparser->emitConditions.size(), egress->deparser->emitConditions.size());
+    if (conditions != 0) {
+        builder->emitIndent();
+        builder->appendFormat("__u8 emitConditions[%u]", unsigned(conditions));
+        builder->endOfStatement(true);
+    }
+
     // Additional field to avoid compiler errors when both headers and user_metadata are empty.
     builder->emitIndent();
     builder->append("__u8 __hook");
@@ -573,9 +581,11 @@ void PSAArchXDP::emitXDP2TCInternalStructures(CodeBuilder *builder) const {
         "    struct %v headers;\n"
         "    struct psa_ingress_output_metadata_t ostd;\n"
         "    __u32 packetOffsetInBits;\n"
-        "    __u16 pkt_ether_type;\n"
-        "} __attribute__((aligned(4)));",
+        "    __u16 pkt_ether_type;\n",
         tcIngressForXDP->parser->headerType->to<EBPFStructType>()->name);
+    if (auto conditions = tcIngressForXDP->deparser->emitConditions.size())
+        builder->appendFormat("    __u8 emitConditions[%u];\n", unsigned(conditions));
+    builder->append("} __attribute__((aligned(4)));");
     builder->newline();
 }
 

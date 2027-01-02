@@ -38,6 +38,7 @@ class EBPFDeparserPSA : public EBPFDeparser {
                     const IR::Parameter *parserHeaders, const IR::Parameter *istd)
         : EBPFDeparser(program, control, parserHeaders), istd(istd) {
         codeGen = new DeparserBodyTranslatorPSA(this);
+        emitConditionsVar = cstring("hdrMd->emitConditions");
     }
 
     void emitTypes(CodeBuilder *builder) const;
@@ -112,7 +113,12 @@ class TCIngressDeparserForTrafficManagerPSA : public TCIngressDeparserPSA {
                                           const IR::ControlBlock *control,
                                           const IR::Parameter *parserHeaders,
                                           const IR::Parameter *istd)
-        : TCIngressDeparserPSA(program, control, parserHeaders, istd) {}
+        : TCIngressDeparserPSA(program, control, parserHeaders, istd) {
+        // The body of the deparser has run in XDP, which passes the saved conditions on.
+        emitConditionsVar =
+            cstring(program->options.xdp2tcMode == XDP2TC_CPUMAP ? "md->emitConditions"
+                                                                 : "xdp2tc_md.emitConditions");
+    }
     void emitPreDeparser(CodeBuilder *builder) override;
     void emitDeparserExternCalls(CodeBuilder *builder) override {
         (void)builder;

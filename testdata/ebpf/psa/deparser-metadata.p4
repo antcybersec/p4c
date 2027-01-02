@@ -53,7 +53,12 @@ control ingress(inout headers hdr,
 {
     apply {
         meta.state = 0x1234;
-        send_to_port(ostd, (PortId_t) PORT1);
+        if (hdr.ethernet.dstAddr == 8) {
+            // With XDP, the ingress deparser hands this packet to TC.
+            multicast(ostd, (MulticastGroup_t) 8);
+        } else {
+            send_to_port(ostd, (PortId_t) PORT1);
+        }
     }
 }
 
@@ -84,7 +89,9 @@ control IngressDeparserImpl(packet_out packet,
         packet.emit(hdr.ethernet);
         // The compiler keeps a block with an annotation.
         @atomic {
-            packet.emit(hdr.ipv4);
+            if (ig_meta.state == 0x1234) {
+                packet.emit(hdr.ipv4);
+            }
         }
     }
 }
@@ -101,7 +108,8 @@ control EgressDeparserImpl(packet_out packet,
     apply {
         ck.set_state(meta.state);
         packet.emit(hdr.ethernet);
-        if (hdr.ipv4.isValid()) {
+        // The assignment changes the condition, but the header is still emitted.
+        if (hdr.ipv4.isValid() && hdr.ipv4.identification != meta.state) {
             @atomic {
                 hdr.ipv4.identification = ck.get_state();
             }

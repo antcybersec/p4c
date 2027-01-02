@@ -95,6 +95,12 @@ void PNAEbpfGenerator::emitGlobalHeadersMetadata(EBPF::CodeBuilder *builder) con
     builder->append("ParserError_t parser_error");
     builder->endOfStatement(true);
 
+    if (auto conditions = pipeline->deparser->emitConditions.size()) {
+        builder->emitIndent();
+        builder->appendFormat("__u8 emitConditions[%u]", unsigned(conditions));
+        builder->endOfStatement(true);
+    }
+
     // additional field to avoid compiler errors when both headers and user_metadata are empty.
     builder->emitIndent();
     builder->append("__u8 __hook");
@@ -2910,15 +2916,6 @@ SizeScanner::SizeScanner(const EBPF::EBPFDeparser *deparser)
     setName("SizeScanner");
 }
 
-bool SizeScanner::preorder(const IR::BlockStatement *s) {
-    for (auto a : s->components) {
-        if (a->is<IR::MethodCallStatement>() || a->is<IR::BlockStatement>()) {
-            visit(a);
-        }
-    }
-    return false;
-}
-
 bool SizeScanner::preorder(const IR::MethodCallStatement *s) {
     visit(s->methodCall);
     return false;
@@ -4151,15 +4148,6 @@ DeparserHdrEmitTranslatorPNA::DeparserHdrEmitTranslatorPNA(const EBPF::EBPFDepar
       PnaCodeGenInspector(deparser->program->refMap, deparser->program->typeMap),
       deparser(deparser) {
     setName("DeparserHdrEmitTranslatorPNA");
-}
-
-bool DeparserHdrEmitTranslatorPNA::preorder(const IR::BlockStatement *s) {
-    for (auto a : s->components) {
-        if (a->is<IR::MethodCallStatement>() || a->is<IR::BlockStatement>()) {
-            visit(a);
-        }
-    }
-    return false;
 }
 
 bool DeparserHdrEmitTranslatorPNA::preorder(const IR::MethodCallStatement *s) {

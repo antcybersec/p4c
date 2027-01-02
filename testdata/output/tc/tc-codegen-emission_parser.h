@@ -45,6 +45,7 @@ struct hdr_md {
     struct metadata_t cpumap_usermeta;
     unsigned ebpf_packetOffsetInBits;
     ParserError_t parser_error;
+    __u8 emitConditions[1];
     __u8 __hook;
 };
 

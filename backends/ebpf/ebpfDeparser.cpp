@@ -5,8 +5,6 @@
 
 #include "ebpfDeparser.h"
 
-#include <functional>
-
 namespace P4::EBPF {
 
 DeparserBodyTranslator::DeparserBodyTranslator(const EBPFDeparser *deparser)
@@ -28,60 +26,28 @@ bool DeparserBodyTranslator::preorder(const IR::MethodCallExpression *expression
     return ControlBodyTranslator::preorder(expression);
 }
 
-namespace {
-
-class EmitFinder : public Inspector {
- public:
-    bool found = false;
-    bool preorder(const IR::MethodCallExpression *mce) override {
-        auto method = mce->method;
-        if (auto mem = method->to<IR::Member>()) {
-            if (mem->member.name == P4::P4CoreLibrary::instance().packetOut.emit.name) {
-                found = true;
-            }
-        }
-        return !found;
-    }
-};
-
-static bool hasEmitInBlock(const IR::Node *node) {
-    EmitFinder finder;
-    node->apply(finder);
-    return finder.found;
-}
-
-}  // namespace
-
 bool DeparserBodyTranslator::preorder(const IR::IfStatement *ifstmt) {
-    // Skip if-blocks containing only emit calls -- they are handled by
-    // DeparserHdrEmitTranslator. Delegate everything else to ControlBodyTranslator.
-    if (!hasEmitInBlock(ifstmt)) {
-        return ControlBodyTranslator::preorder(ifstmt);
+    auto condition = deparser->getEmitCondition(ifstmt);
+    if (condition.isNullOrEmpty()) return ControlBodyTranslator::preorder(ifstmt);
+
+    builder->appendFormat("%v = (", condition);
+    visit(ifstmt->condition);
+    builder->append(") != 0");
+    builder->endOfStatement(true);
+
+    builder->emitIndent();
+    builder->appendFormat("if (%v) ", condition);
+    if (!ifstmt->ifTrue->is<IR::BlockStatement>()) builder->blockStart();
+    visit(ifstmt->ifTrue);
+    if (!ifstmt->ifTrue->is<IR::BlockStatement>()) builder->blockEnd(true);
+    if (ifstmt->ifFalse != nullptr) {
+        builder->newline();
+        builder->emitIndent();
+        builder->append("else ");
+        if (!ifstmt->ifFalse->is<IR::BlockStatement>()) builder->blockStart();
+        visit(ifstmt->ifFalse);
+        if (!ifstmt->ifFalse->is<IR::BlockStatement>()) builder->blockEnd(true);
     }
-
-    // Check if there are any non-emit statements in the if-block.
-    std::function<bool(const IR::Node *)> hasNonEmitStmts = [&](const IR::Node *node) -> bool {
-        if (auto block = node->to<IR::BlockStatement>()) {
-            for (auto stmt : block->components)
-                if (hasNonEmitStmts(stmt)) return true;
-            return false;
-        }
-        if (auto mcs = node->to<IR::MethodCallStatement>()) {
-            auto mi = P4::MethodInstance::resolve(mcs->methodCall, control->program->refMap,
-                                                  control->program->typeMap);
-            auto ext = mi->to<P4::ExternMethod>();
-            return !(ext && ext->method->name.name == p4lib.packetOut.emit.name);
-        }
-        return true;
-    };
-
-    bool trueHasNonEmit = hasNonEmitStmts(ifstmt->ifTrue);
-    bool falseHasNonEmit = (ifstmt->ifFalse != nullptr) && hasNonEmitStmts(ifstmt->ifFalse);
-
-    if (trueHasNonEmit || falseHasNonEmit) {
-        return ControlBodyTranslator::preorder(ifstmt);
-    }
-
     return false;
 }
 
@@ -104,11 +70,15 @@ bool DeparserPrepareBufferTranslator::preorder(const IR::BlockStatement *s) {
 }
 
 bool DeparserPrepareBufferTranslator::preorder(const IR::IfStatement *ifstmt) {
-    if (!hasEmitInBlock(ifstmt)) return false;
+    if (!deparser->emitConditions.count(ifstmt)) return false;
 
     builder->emitIndent();
     builder->append("if (");
-    ifstmt->condition->apply(*deparser->codeGen);
+    auto condition = deparser->getEmitCondition(ifstmt);
+    if (condition.isNullOrEmpty())
+        ifstmt->condition->apply(*deparser->codeGen);
+    else
+        builder->append(condition);
     builder->append(") ");
     builder->blockStart();
     visit(ifstmt->ifTrue);
@@ -182,26 +152,6 @@ DeparserHdrEmitTranslator::DeparserHdrEmitTranslator(const EBPFDeparser *deparse
       DeparserPrepareBufferTranslator(deparser),
       deparser(deparser) {
     setName("DeparserHdrEmitTranslator");
-}
-
-bool DeparserHdrEmitTranslator::preorder(const IR::IfStatement *ifstmt) {
-    if (!hasEmitInBlock(ifstmt)) return false;
-
-    builder->emitIndent();
-    builder->append("if (");
-    ifstmt->condition->apply(*deparser->codeGen);
-    builder->append(") ");
-    builder->blockStart();
-    visit(ifstmt->ifTrue);
-    builder->blockEnd(true);
-    if (ifstmt->ifFalse != nullptr) {
-        builder->emitIndent();
-        builder->append("else ");
-        builder->blockStart();
-        visit(ifstmt->ifFalse);
-        builder->blockEnd(true);
-    }
-    return false;
 }
 
 bool DeparserHdrEmitTranslator::preorder(const IR::MethodCallExpression *expression) {
@@ -398,6 +348,55 @@ void DeparserHdrEmitTranslator::emitField(CodeBuilder *builder, cstring field,
         alignment = (alignment + bitsToWrite) % 8;
     }
     builder->newline();
+}
+
+namespace {
+
+/// Finds the `if` statements around the calls of packet_out.emit().
+class EmitConditionFinder : public Inspector {
+    P4::ReferenceMap *refMap;
+    P4::TypeMap *typeMap;
+    std::map<const IR::IfStatement *, unsigned> &conditions;
+
+ public:
+    EmitConditionFinder(P4::ReferenceMap *refMap, P4::TypeMap *typeMap,
+                        std::map<const IR::IfStatement *, unsigned> &conditions)
+        : refMap(refMap), typeMap(typeMap), conditions(conditions) {
+        setName("EmitConditionFinder");
+        visitDagOnce = false;
+    }
+
+    bool preorder(const IR::MethodCallExpression *expression) override {
+        auto method = P4::MethodInstance::resolve(expression, refMap, typeMap);
+        auto ext = method->to<P4::ExternMethod>();
+        auto &packetOut = P4::P4CoreLibrary::instance().packetOut;
+        if (ext == nullptr || ext->originalExternType->name.name != packetOut.name ||
+            ext->method->name.name != packetOut.emit.name)
+            return false;
+        const Context *ctxt = nullptr;
+        while (auto ifstmt = findContext<IR::IfStatement>(ctxt))
+            conditions.emplace(ifstmt, conditions.size());
+        return false;
+    }
+};
+
+}  // namespace
+
+EBPFDeparser::EBPFDeparser(const EBPFProgram *program, const IR::ControlBlock *control,
+                           const IR::Parameter *parserHeaders)
+    : EBPFControl(program, control, parserHeaders) {
+    codeGen = new DeparserBodyTranslator(this);
+    outerHdrOffsetVar = cstring("outHeaderOffset");
+    outerHdrLengthVar = cstring("outHeaderLength");
+    returnCode = cstring("returnCode");
+    EmitConditionFinder finder(program->refMap, program->typeMap, emitConditions);
+    control->container->body->apply(finder);
+}
+
+cstring EBPFDeparser::getEmitCondition(const IR::IfStatement *ifstmt) const {
+    auto it = emitConditions.find(ifstmt);
+    if (it == emitConditions.end() || emitConditionsVar.isNullOrEmpty()) return cstring::empty;
+    return absl::StrFormat("%v[%u]", emitConditionsVar, it->second);
 }
 
 bool EBPFDeparser::build() {

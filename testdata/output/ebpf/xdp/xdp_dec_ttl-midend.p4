@@ -71,9 +71,11 @@ control sw(inout Headers_t headers, in xdp_input imd, out xdp_output omd) {
 }
 
 control deprs(in Headers_t headers, packet_out packet) {
+    @hidden action xdp_dec_ttl48() {
+        packet.emit<IPv4_h>(headers.ipv4);
+    }
     @hidden action xdp_dec_ttl46() {
         packet.emit<Ethernet_h>(headers.ethernet);
-        packet.emit<IPv4_h>(headers.ipv4);
     }
     @hidden table tbl_xdp_dec_ttl46 {
         actions = {
@@ -81,8 +83,17 @@ control deprs(in Headers_t headers, packet_out packet) {
         }
         const default_action = xdp_dec_ttl46();
     }
+    @hidden table tbl_xdp_dec_ttl48 {
+        actions = {
+            xdp_dec_ttl48();
+        }
+        const default_action = xdp_dec_ttl48();
+    }
     apply {
         tbl_xdp_dec_ttl46.apply();
+        if (headers.ipv4.isValid() && headers.ipv4.ttl != 8w0) {
+            tbl_xdp_dec_ttl48.apply();
+        }
     }
 }
 

@@ -57,7 +57,9 @@ control sw(inout Headers_t headers, in xdp_input imd, out xdp_output omd) {
 control deprs(in Headers_t headers, packet_out packet) {
     apply {
         packet.emit(headers.ethernet);
-        packet.emit(headers.ipv4);
+        if (headers.ipv4.isValid() && headers.ipv4.ttl != 0) {
+            packet.emit(headers.ipv4);
+        }
     }
 }
 

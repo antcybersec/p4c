@@ -47,6 +47,25 @@ class DeparserMetadataPSATest(P4EbpfTest):
         pkt[IP].id = 0x5678
         testutils.verify_packet(self, pkt, PORT1)
 
+        # With XDP, TC emits the headers of a multicast packet after the ingress pipeline
+        self.multicast_group_create(group=8)
+        self.multicast_group_add_member(group=8, egress_port=DP_PORTS[2])
+        pkt = testutils.simple_ip_packet(eth_dst="00:00:00:00:00:08")
+        testutils.send_packet(self, PORT0, pkt)
+        pkt[IP].chksum = 0x1234
+        pkt[IP].id = 0x5678
+        testutils.verify_packet(self, pkt, PORT2)
+
+        # The egress deparser does not emit an IPv4 header that already has this ID
+        pkt = testutils.simple_ip_packet(ip_id=0x5678)
+        testutils.send_packet(self, PORT0, pkt)
+        testutils.verify_packet(self, Ether(bytes(pkt)[:14] + bytes(pkt)[34:]), PORT1)
+        testutils.verify_no_other_packets(self)
+
+    def tearDown(self):
+        self.multicast_group_delete(8)
+        super(DeparserMetadataPSATest, self).tearDown()
+
 
 @tc_only
 class DeparserMetadataEmitPSATest(P4EbpfTest):

@@ -58,7 +58,10 @@ if (meta->leftover==0) {
 {
 ;
             {
-;
+hdrMd->emitConditions[0] = (hdr->tail.value != 0) != 0;
+                if (hdrMd->emitConditions[0]) {
+;                }
+
             }
             ;
         }
@@ -68,7 +71,9 @@ if (meta->leftover==0) {
         }
         int outHeaderLength = 0;
         if (hdr->ethernet.ebpf_valid) outHeaderLength += 112;
-        if (hdr->ipv4.ebpf_valid) outHeaderLength += 16;
+        if (hdrMd->emitConditions[0]) {
+            if (hdr->ipv4.ebpf_valid) outHeaderLength += 16;
+        }
         if (hdr->tail.ebpf_valid) outHeaderLength += 8;
 
         __u16 saved_proto = 0;
@@ -144,26 +149,28 @@ if (meta->leftover==0) {
             ebpf_packetOffsetInBits += 16;
 
         }
-;// emitting header flags_t
-        if (hdr->ipv4.ebpf_valid) {
-            if (ebpf_packetEnd < pkt + BYTES(ebpf_packetOffsetInBits + 16)) {
-                return TC_ACT_SHOT;
+;        if (hdrMd->emitConditions[0]) {
+// emitting header flags_t
+            if (hdr->ipv4.ebpf_valid) {
+                if (ebpf_packetEnd < pkt + BYTES(ebpf_packetOffsetInBits + 16)) {
+                    return TC_ACT_SHOT;
+                }
+                
+                ebpf_byte = ((char*)(&hdr->ipv4.flags))[0];
+                write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0, 3, 5, (ebpf_byte >> 0));
+                ebpf_packetOffsetInBits += 3;
+
+                hdr->ipv4.fragment_offset = bpf_htons(hdr->ipv4.fragment_offset << 3);
+                ebpf_byte = ((char*)(&hdr->ipv4.fragment_offset))[1];
+                write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 1, 5, 0, (ebpf_byte >> 3));
+                ebpf_byte = ((char*)(&hdr->ipv4.fragment_offset))[0];
+                write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0, 5, 0, (ebpf_byte >> 3));
+                write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0 + 1, 3, 5, (ebpf_byte >> 0));
+                ebpf_packetOffsetInBits += 13;
+
             }
-            
-            ebpf_byte = ((char*)(&hdr->ipv4.flags))[0];
-            write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0, 3, 5, (ebpf_byte >> 0));
-            ebpf_packetOffsetInBits += 3;
-
-            hdr->ipv4.fragment_offset = bpf_htons(hdr->ipv4.fragment_offset << 3);
-            ebpf_byte = ((char*)(&hdr->ipv4.fragment_offset))[1];
-            write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 1, 5, 0, (ebpf_byte >> 3));
-            ebpf_byte = ((char*)(&hdr->ipv4.fragment_offset))[0];
-            write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0, 5, 0, (ebpf_byte >> 3));
-            write_partial_ex(pkt + BYTES(ebpf_packetOffsetInBits) + 0 + 1, 3, 5, (ebpf_byte >> 0));
-            ebpf_packetOffsetInBits += 13;
-
-        }
-;// emitting header tail_t
+;        }
+// emitting header tail_t
         if (hdr->tail.ebpf_valid) {
             if (ebpf_packetEnd < pkt + BYTES(ebpf_packetOffsetInBits + 8)) {
                 return TC_ACT_SHOT;

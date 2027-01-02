@@ -126,7 +126,9 @@ control Deparser(packet_out pkt, inout headers_t hdr, in metadata_t meta, in pna
     apply {
         tbl_tccodegenemission57.apply();
         @atomic {
-            tbl_tccodegenemission59.apply();
+            if (hdr.tail.value != 8w0) {
+                tbl_tccodegenemission59.apply();
+            }
         }
         tbl_tccodegenemission60.apply();
     }
